@@ -22,9 +22,10 @@ CREATE TABLE personne (
 );
 
 CREATE TABLE compte (
-    id_compte BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    id_compte BIGINT GENERATED ALW  AYS AS IDENTITY PRIMARY KEY,
     id_personne BIGINT NOT NULL UNIQUE REFERENCES personne(id_personne) ON DELETE RESTRICT,
     telephone_connexion TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
     role_application TEXT NOT NULL
         CHECK (role_application IN ('ADHERENT', 'RELAIS', 'ADMIN')),
     actif BOOLEAN NOT NULL DEFAULT TRUE,
