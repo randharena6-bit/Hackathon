@@ -8,10 +8,36 @@ API REST NestJS + PostgreSQL pour le prototype mobile. L'API utilise directement
 - PostgreSQL démarré, avec la base `Eric`
 - Le schéma de `../database/schema.sql` appliqué
 
+## Préparer PostgreSQL en local
+
+Si PostgreSQL renvoie `role "eric-dev" does not exist`, crée le rôle et la base avec le compte administrateur PostgreSQL :
+
+```bash
+sudo -u postgres psql
+```
+
+Dans `psql`, saisis :
+
+```sql
+CREATE ROLE "eric-dev" WITH LOGIN CREATEDB;
+CREATE DATABASE "Eric" OWNER "eric-dev";
+\password "eric-dev"
+\q
+```
+
+La commande `\password` te demande le mot de passe sans l'afficher. Si la base `Eric` existe déjà, ne relance pas `CREATE DATABASE`; passe directement à l'étape suivante. Depuis la racine du dépôt, applique le schéma en tant que propriétaire :
+
+```bash
+cd ~/Documents/Hackathon
+psql -U "eric-dev" -d "Eric" -f database/schema.sql
+```
+
+Si le rôle ou la base existent déjà, tu peux vérifier la connexion avec `psql -U "eric-dev" -d "Eric"`.
+
 Si le schéma a été créé avant l'ajout du mot de passe, applique une fois la migration :
 
 ```bash
-psql -d Eric -f ../database/migrations/001_add_account_password_hash.sql
+psql -U "eric-dev" -d "Eric" -f database/migrations/001_add_account_password_hash.sql
 ```
 
 Les anciens comptes n'ont pas de mot de passe enregistré. Ils doivent créer un nouveau compte avec un autre numéro ou être réinitialisés par l'administrateur de la base.
@@ -25,7 +51,7 @@ npm install
 cp .env.example .env
 ```
 
-Modifie `.env` : indique le bon mot de passe PostgreSQL dans `DATABASE_URL` et remplace `JWT_SECRET` par une longue valeur aléatoire. Ensuite :
+Modifie `.env` : indique le mot de passe PostgreSQL choisi dans `DATABASE_URL` et remplace `JWT_SECRET` par une longue valeur aléatoire. Ensuite :
 
 ```bash
 npm run start:dev
