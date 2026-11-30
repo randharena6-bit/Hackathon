@@ -1,4 +1,4 @@
-import { Controller, Get, Module } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
 import { DatabaseService } from './database.service';
@@ -7,6 +7,7 @@ import { AuthService } from './auth.service';
 import { ApiController } from './api.controller';
 import { ApiService } from './api.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
+import { HealthController } from './health.controller';
 
 @Module({
   imports: [
@@ -24,8 +25,3 @@ import { JwtAuthGuard } from './jwt-auth.guard';
   providers: [DatabaseService, AuthService, ApiService, JwtAuthGuard],
 })
 export class AppModule {}
-
-@Controller('health')
-export class HealthController {
-  @Get() health() { return { status: 'ok' }; }
-}
