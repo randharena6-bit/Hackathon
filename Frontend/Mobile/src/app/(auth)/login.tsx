@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { AuthScreen } from '@/components/auth/auth-screen';
 import {
@@ -13,6 +13,7 @@ import {
 } from '@/components/auth/form';
 import { Icon } from '@/components/auth/icons';
 import { Brand, BrandFonts } from '@/constants/brand';
+import { USE_MOCKS } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { authErrorKey } from '@/lib/auth-errors';
 import { useI18n, type TranslationKey } from '@/lib/i18n';
@@ -28,12 +29,10 @@ export default function LoginScreen() {
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<TranslationKey | null>(null);
-  const [submitted, setSubmitted] = useState(false);
 
   const phoneValid = isValidPhone(phone);
 
   async function submit() {
-    setSubmitted(true);
     if (!phoneValid) return setError('errPhoneInvalid');
     if (pin.length !== 4) return setError('errPinIncomplete');
     setError(null);
@@ -41,8 +40,9 @@ export default function LoginScreen() {
     try {
       await signIn(phone, pin, remember);
     } catch (e) {
-      setError(authErrorKey(e));
-      setPin('');
+      const key = authErrorKey(e);
+      setError(key);
+      if (key === 'errBadCredentials') setPin('');
     } finally {
       setLoading(false);
     }
@@ -67,6 +67,7 @@ export default function LoginScreen() {
   return (
     <AuthScreen
       heroHeight={400}
+      hillScale={0.8}
       hero={
         <View style={styles.hero}>
           <Text style={styles.heroTitle} accessibilityRole="header">
@@ -82,6 +83,18 @@ export default function LoginScreen() {
       <Text style={styles.title} accessibilityRole="header">
         {t('loginTitle')}
       </Text>
+      {USE_MOCKS && (
+        <Pressable
+          onPress={() => {
+            setPhone('341234567');
+            setPin('2580');
+            setError(null);
+          }}
+          accessibilityRole="button"
+          style={styles.demo}>
+          <Text style={styles.demoText}>{t('demoHint')}</Text>
+        </Pressable>
+      )}
 
       <FieldLabel>{t('phoneLabel')}</FieldLabel>
       <PhoneField
@@ -91,7 +104,7 @@ export default function LoginScreen() {
           setError(null);
         }}
         valid={phoneValid}
-        invalid={submitted && !phoneValid}
+        invalid={error === 'errPhoneInvalid'}
         label={t('phoneLabel')}
       />
 
@@ -113,7 +126,7 @@ export default function LoginScreen() {
           setError(null);
         }}
         label={t('pinLabel')}
-        invalid={submitted && pin.length !== 4}
+        invalid={error === 'errPinIncomplete' || error === 'errBadCredentials'}
       />
 
       <View style={styles.rememberRow}>
@@ -122,6 +135,7 @@ export default function LoginScreen() {
           onValueChange={setRemember}
           trackColor={{ false: Brand.border, true: Brand.greenBright }}
           thumbColor="#fff"
+          {...(Platform.OS === 'web' ? ({ activeThumbColor: '#fff' } as object) : null)}
           ios_backgroundColor={Brand.border}
           accessibilityLabel={t('rememberMe')}
         />
@@ -160,6 +174,15 @@ const styles = StyleSheet.create({
   values: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 16 },
   valuesText: { fontFamily: BrandFonts.medium, fontSize: 15, color: 'rgba(255,255,255,0.88)' },
   title: { fontFamily: BrandFonts.title, fontSize: 26, color: Brand.navy, marginBottom: 2 },
+  demo: {
+    alignSelf: 'flex-start',
+    marginTop: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: '#fff5d6',
+  },
+  demoText: { fontFamily: BrandFonts.medium, fontSize: 13, color: '#7a5a00' },
   forgot: { fontFamily: BrandFonts.bold, fontSize: 14.5, color: Brand.navy },
   rememberRow: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 20 },
   rememberText: { flex: 1, fontFamily: BrandFonts.medium, fontSize: 15, color: Brand.label },

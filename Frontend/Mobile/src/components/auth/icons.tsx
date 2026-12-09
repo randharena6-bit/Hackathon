@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { Brand } from '@/constants/brand';
@@ -92,15 +93,16 @@ export function Icon({ name, size = 22, color = Brand.muted, strokeWidth = 2 }: 
 
 /** Logo Ma-Hery : bouclier blanc et pousse de riz sur carré vert arrondi. */
 export function BrandLogo({ size = 56 }: { size?: number }) {
+  const gradientId = `logoBg-${useId().replace(/:/g, '')}`;
   return (
     <Svg width={size} height={size} viewBox="0 0 56 56">
       <Defs>
-        <LinearGradient id="logoBg" x1="0" y1="0" x2="1" y2="1">
+        <LinearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor="#2ed35a" />
           <Stop offset="1" stopColor={Brand.green} />
         </LinearGradient>
       </Defs>
-      <Rect width={56} height={56} rx={14} fill="url(#logoBg)" />
+      <Rect width={56} height={56} rx={14} fill={`url(#${gradientId})`} />
       <Path
         d="M40 30c0 7.5-5.2 11.2-11.5 13.4a1.5 1.5 0 0 1-1 0C21.2 41.2 16 37.5 16 30V19.5a1.5 1.5 0 0 1 1.5-1.5c3 0 6.7-1.8 9.4-4.1a1.7 1.7 0 0 1 2.2 0c2.7 2.3 6.4 4.1 9.4 4.1a1.5 1.5 0 0 1 1.5 1.5z"
         fill="none"

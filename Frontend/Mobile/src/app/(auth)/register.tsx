@@ -99,7 +99,8 @@ export default function RegisterScreen() {
 
   return (
     <AuthScreen
-      heroHeight={268}
+      heroHeight={300}
+      hillScale={0.7}
       onBack={goBack}
       hero={
         <View style={styles.hero}>

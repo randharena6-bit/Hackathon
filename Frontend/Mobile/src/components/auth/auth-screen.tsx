@@ -22,13 +22,14 @@ const MAX_WIDTH = 520;
 type Props = {
   /** Hauteur de l'en-tête bleu (sans la zone de sécurité). */
   heroHeight: number;
+  hillScale?: number;
   hero: ReactNode;
   onBack?: () => void;
   children: ReactNode;
 };
 
 /** Gabarit commun Connexion / Inscription : en-tête animé + feuille blanche arrondie. */
-export function AuthScreen({ heroHeight, hero, onBack, children }: Props) {
+export function AuthScreen({ heroHeight, hillScale, hero, onBack, children }: Props) {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const totalHero = heroHeight + insets.top;
@@ -43,7 +44,7 @@ export function AuthScreen({ heroHeight, hero, onBack, children }: Props) {
           bounces={false}
           showsVerticalScrollIndicator={false}>
           <View style={{ height: totalHero }}>
-            <HeroBackground width={width} height={totalHero} />
+            <HeroBackground width={width} height={totalHero} hillScale={hillScale} />
             <View style={[styles.heroContent, { paddingTop: insets.top + 16 }]}>
               <BrandHeader onBack={onBack} />
               {hero}
@@ -80,7 +81,7 @@ function BrandHeader({ onBack }: { onBack?: () => void }) {
         <Text style={styles.brandName} numberOfLines={1}>
           <Text style={{ color: Brand.greenSoft }}>Ma-</Text>Hery
         </Text>
-        <Text style={styles.brandTagline} numberOfLines={1}>
+        <Text style={[styles.brandTagline, onBack && styles.brandTaglineCompact]} numberOfLines={1}>
           {t('brandTagline')}
         </Text>
       </View>
@@ -137,6 +138,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.6,
     color: 'rgba(255,255,255,0.75)',
   },
+  brandTaglineCompact: { fontSize: 9.5, letterSpacing: 0.9 },
   langSwitch: {
     flexDirection: 'row',
     padding: 3,

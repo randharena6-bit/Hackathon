@@ -58,8 +58,20 @@ export type RegisterPayload = {
   localite: string;
 };
 
-export const authApi = {
+const httpAuthApi = {
   login: (telephone: string, password: string) =>
     apiPost<AuthResponse>('/auth/login', { telephone, password }),
   register: (payload: RegisterPayload) => apiPost<AuthResponse>('/auth/register', payload),
 };
+
+/**
+ * Mocks activés par défaut (pas de base de données pour l'instant).
+ * Pour utiliser la vraie API NestJS : EXPO_PUBLIC_USE_MOCKS=false dans Frontend/Mobile/.env
+ */
+export const USE_MOCKS = process.env.EXPO_PUBLIC_USE_MOCKS !== 'false';
+
+export const authApi: typeof httpAuthApi = USE_MOCKS
+  ? // require différé : évite l'import circulaire (mock-api importe ApiError depuis ce fichier)
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    require('./mock-api').mockAuthApi
+  : httpAuthApi;

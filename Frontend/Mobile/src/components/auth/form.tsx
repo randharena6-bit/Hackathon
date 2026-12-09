@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -8,6 +9,7 @@ import {
   View,
   type TextInputInstance,
   type TextInputProps,
+  type TextStyle,
 } from 'react-native';
 
 import { Brand, BrandFonts } from '@/constants/brand';
@@ -245,6 +247,8 @@ const styles = StyleSheet.create({
     fontSize: 17,
     color: Brand.text,
     paddingVertical: 14,
+    // Le cadre vert sert d'indicateur de focus : on retire l'anneau du navigateur (web uniquement).
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as unknown as TextStyle) : null),
   },
   inputText: { fontFamily: BrandFonts.semibold, fontSize: 17, color: Brand.text },
   phoneRow: { flexDirection: 'row', gap: 10 },

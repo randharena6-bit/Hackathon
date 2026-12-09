@@ -5,7 +5,8 @@ import { Platform } from 'react-native';
 import { authApi, type RegisterPayload } from './api';
 import { storage } from './storage';
 
-const SESSION_KEY = 'mahery.session';
+/** Ancienne clé de session persistée : effacée au démarrage. */
+const LEGACY_SESSION_KEY = 'mahery.session';
 const REMEMBERED_KEY = 'mahery.remembered';
 
 type Remembered = { phone: string; pin: string };
@@ -27,15 +28,6 @@ const AuthContext = createContext<AuthValue | null>(null);
 
 export const toInternational = (digits: string) => `+261${digits}`;
 
-function isExpired(token: string): boolean {
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    return typeof payload.exp === 'number' && payload.exp * 1000 < Date.now();
-  } catch {
-    return true;
-  }
-}
-
 async function readRemembered(): Promise<Remembered | null> {
   const raw = await storage.get(REMEMBERED_KEY);
   if (!raw) return null;
@@ -54,26 +46,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     (async () => {
-      const [saved, rem, hasHardware, enrolled] = await Promise.all([
-        storage.get(SESSION_KEY),
+      // L'appli s'ouvre toujours sur la connexion : la session vit en mémoire uniquement.
+      // « Se souvenir de moi » garde seulement le numéro (pré-rempli) et l'accès par empreinte.
+      const [, rem, hasHardware, enrolled] = await Promise.all([
+        storage.remove(LEGACY_SESSION_KEY),
         readRemembered(),
         Platform.OS === 'web' ? false : LocalAuthentication.hasHardwareAsync(),
         Platform.OS === 'web' ? false : LocalAuthentication.isEnrolledAsync(),
       ]);
       setRemembered(rem);
       setBiometricHardware(hasHardware && enrolled);
-      if (saved && !isExpired(saved)) {
-        setToken(saved);
-        setStatus('signedIn');
-      } else {
-        if (saved) await storage.remove(SESSION_KEY);
-        setStatus('signedOut');
-      }
+      setStatus('signedOut');
     })();
   }, []);
 
-  const startSession = useCallback(async (accessToken: string, persist: boolean) => {
-    if (persist) await storage.set(SESSION_KEY, accessToken);
+  const startSession = useCallback((accessToken: string) => {
     setToken(accessToken);
     setStatus('signedIn');
   }, []);
@@ -89,7 +76,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         await storage.remove(REMEMBERED_KEY);
         setRemembered(null);
       }
-      await startSession(accessToken, remember);
+      startSession(accessToken);
     },
     [startSession],
   );
@@ -100,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const result = await LocalAuthentication.authenticateAsync({ promptMessage: prompt });
       if (!result.success) return true; // annulé par l'utilisateur : pas une erreur
       const { accessToken } = await authApi.login(toInternational(remembered.phone), remembered.pin);
-      await startSession(accessToken, true);
+      startSession(accessToken);
       return true;
     },
     [remembered, biometricHardware, startSession],
@@ -109,13 +96,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signUp = useCallback<AuthValue['signUp']>(
     async ({ phoneDigits, ...rest }) => {
       const { accessToken } = await authApi.register({ ...rest, telephone: toInternational(phoneDigits) });
-      await startSession(accessToken, true);
+      startSession(accessToken);
     },
     [startSession],
   );
 
   const signOut = useCallback(async () => {
-    await storage.remove(SESSION_KEY);
     setToken(null);
     setStatus('signedOut');
   }, []);
