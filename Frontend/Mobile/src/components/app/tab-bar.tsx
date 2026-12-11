@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     boxShadow: '0 10px 24px rgba(10, 26, 99, 0.28)',
     borderRadius: 24,
   },
-  barBackground: { ...StyleSheet.absoluteFillObject, borderRadius: 24, overflow: 'hidden' },
+  barBackground: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 24, overflow: 'hidden' },
   item: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 11, gap: 4 },
   iconSlot: { height: 26, justifyContent: 'center' },
   label: { fontFamily: BrandFonts.semibold, fontSize: 12, color: 'rgba(255,255,255,0.85)' },

@@ -113,8 +113,8 @@ export default function HomeScreen() {
         <Card style={styles.claimCard} onPress={() => router.navigate(`/aide/suivi/${openClaim.id}`)}>
           <IconTile icon="heartSimple" tone="red" size={42} />
           <View style={styles.flex}>
-            <AppText variant="h3">{t('claimOngoing', { need: t(needLabel(openClaim.need)) })}</AppText>
-            <AppText variant="small">{t('claimRef', { ref: openClaim.ref })}</AppText>
+            <AppText variant="h3">{t(needLabel(openClaim.need))}</AppText>
+            <AppText variant="small">{t('claimOngoing')}</AppText>
           </View>
           <StatusPill tone={CLAIM_STATUS[openClaim.status].tone} label={t(CLAIM_STATUS[openClaim.status].label)} />
         </Card>

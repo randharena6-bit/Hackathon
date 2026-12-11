@@ -183,7 +183,7 @@ export function ListRow({
     <>
       {icon && <IconTile icon={icon} tone={tone} size={46} />}
       <View style={styles.rowText}>
-        <Text style={styles.rowTitle} numberOfLines={1}>
+        <Text style={styles.rowTitle} numberOfLines={2}>
           {title}
         </Text>
         {subtitle ? (

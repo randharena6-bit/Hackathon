@@ -2,9 +2,11 @@
  * Textes de l'appli en français et en malagasy.
  * Fichier séparé du contexte React (i18n.tsx) : modifier un texte ne casse pas le rechargement à chaud.
  */
+import { appFr, appMg } from './translations-app';
+
 export type Lang = 'fr' | 'mg';
 
-const fr = {
+const authFr = {
   brandTagline: 'PAR AFG ASSURANCES',
   loginHeroA: 'Votre récolte et votre santé, ',
   loginHeroB: 'protégées.',
@@ -71,10 +73,12 @@ const fr = {
   errUnknown: 'Une erreur est survenue. Réessayez.',
 };
 
+const fr = { ...authFr, ...appFr };
+
 export type TranslationKey = keyof typeof fr;
 
 // Traduction malagasy : à faire valider par un locuteur natif (cf. slide 11 de la présentation).
-const mg: Record<TranslationKey, string> = {
+const authMg: Record<keyof typeof authFr, string> = {
   brandTagline: 'AFG ASSURANCES',
   loginHeroA: 'Ny vokatrao sy ny fahasalamanao, ',
   loginHeroB: 'voaaro.',
@@ -140,5 +144,7 @@ const mg: Record<TranslationKey, string> = {
   errPhoneTaken: 'Efa misy kaonty mampiasa io laharana io.',
   errUnknown: 'Nisy olana. Andramo indray.',
 };
+
+const mg: Record<TranslationKey, string> = { ...authMg, ...appMg };
 
 export const dictionaries: Record<Lang, Record<TranslationKey, string>> = { fr, mg };

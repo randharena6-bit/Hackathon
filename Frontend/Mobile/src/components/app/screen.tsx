@@ -89,11 +89,13 @@ export function BackHeader({ title, right, fallback }: { title: string; right?: 
         style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
         <Icon name="chevronLeft" color={Brand.navy} size={24} strokeWidth={2.5} />
       </Pressable>
-      <Text style={styles.backTitle} numberOfLines={1} accessibilityRole="header">
-        {title}
-      </Text>
+      <View style={styles.flex}>
+        <Text style={styles.backTitle} numberOfLines={1} accessibilityRole="header">
+          {title}
+        </Text>
+        {right ? <View style={styles.backRight}>{right}</View> : null}
+      </View>
       <LanguageSwitch tone="light" />
-      {right}
     </View>
   );
 }
@@ -148,7 +150,8 @@ const styles = StyleSheet.create({
     boxShadow: '0 4px 12px rgba(10, 26, 99, 0.06)',
   },
   pressed: { opacity: 0.7 },
-  backTitle: { flex: 1, minWidth: 0, fontFamily: BrandFonts.title, fontSize: 22, color: Brand.navy },
+  backTitle: { fontFamily: BrandFonts.title, fontSize: 21, lineHeight: 28, color: Brand.navy },
+  backRight: { flexDirection: 'row', marginTop: 2 },
   pageTitle: { gap: 2, marginTop: 4 },
   pageTitleText: { fontFamily: BrandFonts.title, fontSize: 28, lineHeight: 36, color: Brand.navy },
   pageSubtitle: { fontFamily: BrandFonts.body, fontSize: 15, color: Brand.muted },

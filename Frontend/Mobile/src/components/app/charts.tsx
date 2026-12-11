@@ -93,15 +93,14 @@ export function Donut({ segments, size = 132, stroke = 22 }: { segments: DonutSe
   const c = 2 * Math.PI * r;
   const total = segments.reduce((sum, s) => sum + s.value, 0) || 1;
   const gap = segments.filter((s) => s.value > 0).length > 1 ? 3 : 0;
-  let offset = 0;
+  const starts = segments.map((_, i) => segments.slice(0, i).reduce((sum, s) => sum + (s.value / total) * c, 0));
   return (
     <Svg width={size} height={size}>
       <Circle cx={size / 2} cy={size / 2} r={r} stroke="rgba(255,255,255,0.12)" strokeWidth={stroke} fill="none" />
-      <G rotation={-90} origin={`${size / 2}, ${size / 2}`}>
+      <G transform={`rotate(-90 ${size / 2} ${size / 2})`}>
         {segments.map((s, i) => {
-          const len = (s.value / total) * c;
-          const dash = Math.max(len - gap, 0);
-          const el = (
+          const dash = Math.max((s.value / total) * c - gap, 0);
+          return (
             <Circle
               key={i}
               cx={size / 2}
@@ -111,11 +110,9 @@ export function Donut({ segments, size = 132, stroke = 22 }: { segments: DonutSe
               strokeWidth={stroke}
               fill="none"
               strokeDasharray={`${dash} ${c - dash}`}
-              strokeDashoffset={-offset}
+              strokeDashoffset={-starts[i]}
             />
           );
-          offset += len;
-          return el;
         })}
       </G>
     </Svg>

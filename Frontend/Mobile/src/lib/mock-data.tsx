@@ -334,14 +334,9 @@ export function MockDataProvider({ children }: { children: ReactNode }) {
           if (!due) return resolve(undefined);
           const now = new Date();
           const paid: Payment = { ...due, status: 'done', wallet, date: now, ref: reference(due.kind === 'vary' ? 'HV' : 'CS', now) };
-          // La cotisation santé suivante apparaît aussitôt (une par semaine), comme dans la vraie vie.
-          const next: Payment[] =
-            due.kind === 'salama'
-              ? [{ id: uid('pay'), ref: '', kind: 'salama', amount: -OFFER.salamaWeekly, status: 'due', date: addDays(due.date, 7) }]
-              : [];
           setState((s) => ({
             ...s,
-            payments: [...next, ...s.payments.map((p) => (p.id === id ? paid : p))],
+            payments: s.payments.map((p) => (p.id === id ? paid : p)),
             notifications: [
               notify({ kind: 'payment', title: 'notifPaidTitle', body: 'notifPaidBody', amount: Math.abs(paid.amount), href: `/recu/${paid.id}` }),
               ...s.notifications.filter((n) => n.id !== 'n-due'),
