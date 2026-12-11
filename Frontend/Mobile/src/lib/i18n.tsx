@@ -7,9 +7,21 @@ export type { Lang, TranslationKey } from './translations';
 
 const LANG_KEY = 'mahery.lang';
 
-type I18nValue = { lang: Lang; setLang: (lang: Lang) => void; t: (key: TranslationKey) => string };
+export type TranslateParams = Record<string, string | number>;
+
+type I18nValue = {
+  lang: Lang;
+  setLang: (lang: Lang) => void;
+  /** Texte traduit ; les {variables} sont remplacées par params. */
+  t: (key: TranslationKey, params?: TranslateParams) => string;
+};
 
 const I18nContext = createContext<I18nValue | null>(null);
+
+function interpolate(text: string, params?: TranslateParams): string {
+  if (!params) return text;
+  return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match));
+}
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Lang>('fr');
@@ -26,7 +38,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<I18nValue>(
-    () => ({ lang, setLang, t: (key) => dictionaries[lang][key] }),
+    () => ({ lang, setLang, t: (key, params) => interpolate(dictionaries[lang][key], params) }),
     [lang, setLang],
   );
 

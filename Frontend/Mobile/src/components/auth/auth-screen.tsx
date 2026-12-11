@@ -90,11 +90,13 @@ function BrandHeader({ onBack }: { onBack?: () => void }) {
   );
 }
 
-export function LanguageSwitch() {
+/** Sélecteur FR | MG. tone="light" pour les écrans sur fond clair. */
+export function LanguageSwitch({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   const { lang, setLang } = useI18n();
   const options: Lang[] = ['fr', 'mg'];
+  const light = tone === 'light';
   return (
-    <View style={styles.langSwitch} accessibilityRole="radiogroup">
+    <View style={[styles.langSwitch, light && styles.langSwitchLight]} accessibilityRole="radiogroup">
       {options.map((option) => {
         const active = option === lang;
         return (
@@ -103,8 +105,15 @@ export function LanguageSwitch() {
             onPress={() => setLang(option)}
             accessibilityRole="radio"
             accessibilityState={{ selected: active }}
-            style={[styles.langOption, active && styles.langOptionActive]}>
-            <Text style={[styles.langText, active && styles.langTextActive]}>{option.toUpperCase()}</Text>
+            style={[styles.langOption, active && (light ? styles.langOptionActiveLight : styles.langOptionActive)]}>
+            <Text
+              style={[
+                styles.langText,
+                light && styles.langTextLight,
+                active && (light ? styles.langTextActiveLight : styles.langTextActive),
+              ]}>
+              {option.toUpperCase()}
+            </Text>
           </Pressable>
         );
       })}
@@ -146,6 +155,10 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: 'rgba(255,255,255,0.35)',
   },
+  langSwitchLight: { borderColor: '#dde3ef', backgroundColor: Brand.surface },
+  langOptionActiveLight: { backgroundColor: Brand.navy },
+  langTextLight: { color: Brand.muted },
+  langTextActiveLight: { color: '#fff' },
   langOption: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999 },
   langOptionActive: { backgroundColor: '#fff' },
   langText: { fontFamily: BrandFonts.bold, fontSize: 12, color: '#fff' },

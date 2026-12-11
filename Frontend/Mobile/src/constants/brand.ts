@@ -24,3 +24,14 @@ export const BrandFonts = {
   semibold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
 } as const;
+
+/** Couleurs d'accompagnement : fond pâle + pictogramme (tuiles, pastilles, encadrés). */
+export const BrandTones = {
+  green: { bg: '#e3f6e8', fg: '#138a33' },
+  red: { bg: '#fde7e4', fg: '#c23b2e' },
+  navy: { bg: '#e7ebf8', fg: '#0a1a63' },
+  amber: { bg: '#fcf1d6', fg: '#9a6700' },
+  muted: { bg: '#eef1f7', fg: '#64708a' },
+} as const;
+
+export type Tone = keyof typeof BrandTones;

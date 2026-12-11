@@ -21,6 +21,14 @@ const DEMO_ACCOUNT: MockAccount = {
   localite: 'Ambatondrazaka',
 };
 
+/** Compte fictif correspondant à l'identifiant du jeton (sub), pour afficher nom et commune. */
+export async function getMockAccount(id: string): Promise<Omit<MockAccount, 'password'> | null> {
+  const account = (await loadAccounts()).find((a) => String(a.id) === id);
+  if (!account) return null;
+  const { password: _password, ...rest } = account;
+  return rest;
+}
+
 const wait = () => new Promise((resolve) => setTimeout(resolve, LATENCY_MS));
 
 async function loadAccounts(): Promise<MockAccount[]> {
